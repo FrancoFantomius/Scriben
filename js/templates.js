@@ -20,6 +20,7 @@ import proposalHtml from "../templates/proposal.html?raw";
 import meetingHtml from "../templates/meeting.html?raw";
 import resumeHtml from "../templates/resume.html?raw";
 import coverLetterHtml from "../templates/cover_letter.html?raw";
+import loremHtml from "../templates/lorem.html?raw";
 
 document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('scriben-has-used', 'true');
@@ -153,6 +154,10 @@ document.addEventListener('DOMContentLoaded', () => {
         cover_letter: {
             title: 'Cover Letter',
             content: [coverLetterHtml]
+        },
+        lorem: {
+            title: 'Lorem Ipsum',
+            content: [loremHtml]
         }
     };
 

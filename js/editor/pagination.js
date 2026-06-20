@@ -198,8 +198,10 @@ export function splitPage(page, next) {
     const children = Array.from(page.childNodes);
 
     // Move all children after the overflow point to the next page
+    // Use a stable reference to preserve order (next.firstChild shifts per insert)
+    const ref = next.firstChild;
     for (let i = overflowIdx + 1; i < children.length; i++) {
-        next.insertBefore(children[i], next.firstChild);
+        next.insertBefore(children[i], ref);
     }
 
     // Split the boundary child
@@ -218,7 +220,8 @@ export function cleanupEmptyPages() {
     for (let i = pages.length - 1; i > 0; i--) {
         const text = pages[i].textContent.replace(/\s/g, '');
         const hasImages = pages[i].querySelector('img, table, iframe, video, audio') !== null;
-        if (text === '' && !hasImages) {
+        const hasCursorMarker = pages[i].querySelector('#_scriben_cursor') !== null;
+        if (text === '' && !hasImages && !hasCursorMarker) {
             pages[i].remove();
         } else {
             break;
@@ -258,15 +261,80 @@ export function paginate() {
                         !firstChild.classList.contains('unbreakable') &&
                         !lastChild.classList.contains('unbreakable')) {
 
+                        // Merge children one-by-one, checking overflow after each
+                        let mergedAny = false;
                         while (firstChild.firstChild) {
-                            lastChild.appendChild(firstChild.firstChild);
+                            const child = firstChild.firstChild;
+                            lastChild.appendChild(child);
+                            mergedAny = true;
+
+                            if (measureOverflow(page)) {
+                                // This child caused overflow — split it back
+                                // If it's a text node, do a binary search to find
+                                // the maximum text that fits
+                                if (child.nodeType === Node.TEXT_NODE) {
+                                    const text = child.textContent;
+                                    let low = 0;
+                                    let high = text.length;
+                                    let splitIdx = 0;
+
+                                    while (low <= high) {
+                                        const mid = Math.floor((low + high) / 2);
+                                        child.textContent = text.slice(0, mid);
+                                        if (measureOverflow(page)) {
+                                            high = mid - 1;
+                                        } else {
+                                            splitIdx = mid;
+                                            low = mid + 1;
+                                        }
+                                    }
+
+                                    // Adjust to word boundary
+                                    if (splitIdx > 0 && splitIdx < text.length) {
+                                        const lastSpace = text.lastIndexOf(' ', splitIdx);
+                                        if (lastSpace > 0 && (splitIdx - lastSpace) < 20) {
+                                            splitIdx = lastSpace + 1;
+                                        }
+                                    }
+
+                                    if (splitIdx > 0) {
+                                        child.textContent = text.slice(0, splitIdx);
+                                        const remainder = text.slice(splitIdx);
+                                        if (remainder.length > 0) {
+                                            firstChild.insertBefore(
+                                                document.createTextNode(remainder),
+                                                firstChild.firstChild
+                                            );
+                                        }
+                                    } else {
+                                        // Can't fit any text — move the whole node back
+                                        child.textContent = text;
+                                        firstChild.insertBefore(child, firstChild.firstChild);
+                                    }
+                                } else {
+                                    // Non-text node caused overflow — move it back
+                                    firstChild.insertBefore(child, firstChild.firstChild);
+                                }
+                                break;
+                            }
                         }
-                        firstChild.remove();
-                        lastChild.normalize();
+
+                        // If the split element is now empty, remove it
+                        if (!firstChild.firstChild) {
+                            firstChild.remove();
+                        }
+                        if (mergedAny) {
+                            lastChild.normalize();
+                            pulledAny = true;
+                        }
+
+                        // If we broke out of the inner loop due to overflow,
+                        // also break the outer while loop
+                        if (measureOverflow(page)) break;
                     } else {
                         page.appendChild(firstChild);
+                        pulledAny = true;
                     }
-                    pulledAny = true;
                 }
 
                 if (pulledAny && measureOverflow(page)) {

@@ -31,6 +31,7 @@ import {
     updateOfflineMenuCheckmark
 } from './document.js';
 import { exportPdf, initPdfExport } from './pdf.js';
+import { exportDocx } from './docx.js';
 import { applyAppTheme } from './theme.js';
 import { initModals, openLinkModal, openTableModal } from './modals.js';
 import { initColorPicker, showColorPicker, hideColorPicker, getColorPickerPopover, isColorPickerVisible } from './colorPicker.js';
@@ -284,6 +285,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         exportPdfBtnMenu.addEventListener('click', (e) => {
             e.preventDefault();
             exportPdfBtn.click();
+            if (fileDropdownEl) fileDropdownEl.style.display = 'none';
+        });
+    }
+
+    const exportDocxBtnMenu = document.getElementById('menu-export-docx');
+    if (exportDocxBtnMenu) {
+        exportDocxBtnMenu.addEventListener('click', (e) => {
+            e.preventDefault();
+            exportDocx();
             if (fileDropdownEl) fileDropdownEl.style.display = 'none';
         });
     }
