@@ -1,183 +1,70 @@
-import { state, getPages } from './state.js';
+import { EditorController } from './EditorController.js';
+import { loadEditorFonts } from './fonts.js';
+import { settings } from '../settings/settings.js';
+import { theme } from '../theme/theme.js';
 
-// ─── Toolbar UI References ───────────────────────────────────────────────────
-let toolbarButtons  = null;
-let fontSelect      = null;
-let fontSizeSelect  = null;
+const $ = (id) => document.getElementById(id);
 
-/**
- * Caches frequently used toolbar DOM references.
- * Must be called once after the DOM is ready.
- */
-export function initToolbarRefs() {
-    toolbarButtons = document.querySelectorAll('.tool-button[data-command]');
-    fontSelect     = document.getElementById('fontSelect');
-    fontSizeSelect = document.getElementById('fontSizeSelect');
-}
+const MODE_LABELS = {
+  editing: 'Editing',
+  suggesting: 'Suggesting',
+  viewing: 'Viewing',
+};
 
-export function getToolbarButtons()  { return toolbarButtons; }
-export function getFontSelect()      { return fontSelect; }
-export function getFontSizeSelect()  { return fontSizeSelect; }
+export async function initEditorUI() {
+  // Load fonts.json (and its Google Fonts) before creating SuperDoc so
+  // the toolbar font dropdown offers every listed font and the faces
+  // are available for measurement when the document mounts.
+  const { fontOptions } = await loadEditorFonts();
 
-// ─── Active State ─────────────────────────────────────────────────────────────
+  const controller = new EditorController({
+    onStatus: (msg) => { const el = $('status-message'); if (el) el.textContent = msg; },
+    onWordCount: (n) => { const el = $('status-wordcount'); if (el) el.textContent = `${n} words`; },
+    fontOptions,
+  });
 
-/**
- * Reflects the current selection's formatting state onto toolbar button
- * active classes and font/size select values.
- */
-export function updateActiveStates() {
-    if (!toolbarButtons) return;
-    toolbarButtons.forEach(btn => btn.classList.remove('active'));
-
-    if (document.queryCommandState('bold'))      document.querySelector('[data-command="bold"]')?.classList.add('active');
-    if (document.queryCommandState('italic'))    document.querySelector('[data-command="italic"]')?.classList.add('active');
-    if (document.queryCommandState('underline')) document.querySelector('[data-command="underline"]')?.classList.add('active');
-
-    // Sync font family dropdown
-    if (fontSelect) {
-        const currentFont = document.queryCommandValue('fontName');
-        if (currentFont) {
-            fontSelect.value = currentFont;
-            if (!fontSelect.value) {
-                const primaryFont = currentFont.split(',')[0].replace(/['"]/g, '').trim().toLowerCase();
-                for (let i = 0; i < fontSelect.options.length; i++) {
-                    const opt      = fontSelect.options[i];
-                    const optPrimary = opt.value.split(',')[0].replace(/['"]/g, '').trim().toLowerCase();
-                    if (optPrimary === primaryFont) {
-                        fontSelect.selectedIndex = i;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-
-    // Sync font size dropdown
-    if (fontSizeSelect) {
-        const currentSize = document.queryCommandValue('fontSize');
-        if (currentSize) {
-            fontSizeSelect.value = currentSize;
-        }
-    }
-}
-
-// ─── Page Format ─────────────────────────────────────────────────────────────
-
-const VALID_FORMATS = ['a4', 'a5', 'letter', 'legal'];
-
-/**
- * Applies the given page format class to the pages container and updates
- * the checkmarks in the Format menu.
- * @param {string} format
- */
-export function applyPageFormat(format) {
-    if (!VALID_FORMATS.includes(format)) format = 'a4';
-
-    const container = document.getElementById('pages-container');
-    if (container) {
-        VALID_FORMATS.forEach(f => container.classList.remove(`format-${f}`));
-        container.classList.add(`format-${format}`);
-    }
-
-    VALID_FORMATS.forEach(f => {
-        const check = document.getElementById(`format-${f}-check`);
-        if (check) check.style.display = (f === format) ? 'block' : 'none';
+  // The segmented-button component always renders its label, so only the
+  // selected segment gets one; the others stay icon-only.
+  function syncModeButtons() {
+    const mode = settings.get('mode');
+    const el = $('status-mode');
+    if (el) el.textContent = `Mode: ${mode}`;
+    document.querySelectorAll('md-segmented-button').forEach((btn) => {
+      const active = btn.value === mode;
+      btn.selected = active;
+      btn.label = active ? (MODE_LABELS[btn.value] ?? btn.value) : '';
     });
+  }
 
-    state.currentDoc.pageFormat = format;
-}
+  theme.apply();
+  syncModeButtons();
 
-// ─── Font Family ─────────────────────────────────────────────────────────────
+  $('theme-btn')?.addEventListener('click', () => theme.toggle());
+  $('undo-btn')?.addEventListener('click', () => controller.undo());
+  $('redo-btn')?.addEventListener('click', () => controller.redo());
 
-/**
- * Sets the font-family CSS property on all page elements and syncs the
- * font family dropdown selection.
- * @param {string} fontFamily
- */
-export function applyFontFamily(fontFamily) {
-    const pages = getPages();
-    pages.forEach(page => {
-        page.style.fontFamily = fontFamily;
-    });
-    state.currentDoc.fontFamily = fontFamily;
-
-    if (fontSelect) {
-        fontSelect.value = fontFamily;
-        if (!fontSelect.value) {
-            const primaryFont = fontFamily.split(',')[0].replace(/['"]/g, '').trim().toLowerCase();
-            for (let i = 0; i < fontSelect.options.length; i++) {
-                const opt      = fontSelect.options[i];
-                const optPrimary = opt.value.split(',')[0].replace(/['"]/g, '').trim().toLowerCase();
-                if (optPrimary === primaryFont) {
-                    fontSelect.selectedIndex = i;
-                    break;
-                }
-            }
-        }
+  $('file-menu')?.addEventListener('select', (e) => {
+    switch (e.detail?.value) {
+      case 'open': $('file-input')?.click(); break;
+      case 'new': controller.newDocument(); break;
+      case 'save': controller.save(); break;
+      case 'download': controller.exportDocx(); break;
     }
-}
+  });
+  $('file-input')?.addEventListener('change', (e) => {
+    controller.openFile(e.target.files?.[0]);
+    e.target.value = '';
+  });
 
-// ─── Offline Menu ─────────────────────────────────────────────────────────────
+  $('mode-set')?.addEventListener('change', (e) => {
+    controller.setMode(e.detail?.value);
+    syncModeButtons();
+  });
 
-/**
- * Updates the checkmark visibility next to the 'Offline use' menu item.
- * @param {boolean} isOffline
- */
-export function updateOfflineMenuCheckmark(isOffline) {
-    const check = document.getElementById('offline-check');
-    if (check) check.style.display = isOffline ? 'block' : 'none';
-}
+  $('doc-title')?.addEventListener('change', (e) => {
+    const title = e.target.value?.trim();
+    if (title) controller.rename(title);
+  });
 
-// ─── Dropdown Menu ────────────────────────────────────────────────────────────
-
-const DROPDOWN_DEFS = [
-    { trigger: 'menu-file-trigger',   menu: 'file-dropdown' },
-    { trigger: 'menu-edit-trigger',   menu: 'edit-dropdown' },
-    { trigger: 'menu-view-trigger',   menu: 'view-dropdown' },
-    { trigger: 'menu-insert-trigger', menu: 'insert-dropdown' },
-    { trigger: 'menu-format-trigger', menu: 'format-dropdown' }
-];
-
-/**
- * Wires up click-outside and inter-dropdown toggle behaviour for all
- * menu-bar dropdowns.
- */
-export function initDropdowns() {
-    DROPDOWN_DEFS.forEach(({ trigger: triggerId, menu: menuId }) => {
-        const trigger = document.getElementById(triggerId);
-        const menu    = document.getElementById(menuId);
-        if (trigger && menu) {
-            trigger.addEventListener('click', (e) => {
-                e.stopPropagation();
-                // Close all other open dropdowns
-                DROPDOWN_DEFS.forEach(d => {
-                    if (d.menu !== menuId) {
-                        const m = document.getElementById(d.menu);
-                        if (m) m.style.display = 'none';
-                    }
-                });
-                const isVisible = menu.style.display === 'block';
-                menu.style.display = isVisible ? 'none' : 'block';
-            });
-        }
-    });
-
-    document.addEventListener('click', closeAllDropdowns);
-}
-
-/**
- * Collapses every dropdown panel.
- */
-export function closeAllDropdowns() {
-    DROPDOWN_DEFS.forEach(d => {
-        const m = document.getElementById(d.menu);
-        if (m) m.style.display = 'none';
-    });
-}
-
-/**
- * Returns the DROPDOWN_DEFS list so other modules can reference menu IDs.
- */
-export function getDropdownDefs() {
-    return DROPDOWN_DEFS;
+  return controller.mount().then(() => controller.setZoom(settings.get('zoom')));
 }

@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'Cover Letter',
             content: [coverLetterHtml]
         },
-        lorem: {
+        'lorem-ipsum': {
             title: 'Lorem Ipsum',
             content: [loremHtml]
         }

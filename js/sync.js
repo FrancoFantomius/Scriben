@@ -2,6 +2,7 @@
  * Scriben - Database and Sync Module (PouchDB wrapper with Filen replication)
  */
 
+import PouchDB from 'pouchdb';
 import { FilenSDK } from "@filen/sdk";
 import { Buffer } from "buffer";
 import { Readable } from "stream";
@@ -133,7 +134,10 @@ export async function saveDocument(id, docObj) {
         type: 'document',
         updatedAt: docObj.updatedAt || Date.now(),
         title: docObj.title || 'Untitled document',
+        // HTML pages (legacy templates) or a base64 DOCX blob saved by the
+        // SuperDoc editor; the editor prefers `docx` when present.
         content: docObj.content || [],
+        docx: docObj.docx || undefined,
         offlineUse: docObj.offlineUse !== undefined ? docObj.offlineUse : true,
         pageFormat: docObj.pageFormat || 'a4',
         createdAt: docObj.createdAt || Date.now()
@@ -141,6 +145,11 @@ export async function saveDocument(id, docObj) {
       
       if (existingDoc) {
         doc._rev = existingDoc._rev;
+        // Preserve payload fields a partial update (e.g. rename) did not provide.
+        if (docObj.docx === undefined) doc.docx = existingDoc.docx;
+        if (docObj.content === undefined) doc.content = existingDoc.content || [];
+        if (docObj.offlineUse === undefined && existingDoc.offlineUse !== undefined) doc.offlineUse = existingDoc.offlineUse;
+        if (docObj.createdAt === undefined && existingDoc.createdAt) doc.createdAt = existingDoc.createdAt;
         // Preserve sync-related metadata
         if (existingDoc.lastSynced) doc.lastSynced = existingDoc.lastSynced;
         if (existingDoc.remoteLastModified) doc.remoteLastModified = existingDoc.remoteLastModified;
@@ -210,6 +219,7 @@ export async function fetchDocumentContentFromCloud(id) {
     }
 
     localDoc.content = payload.content || [];
+    localDoc.docx = payload.docx || undefined;
     localDoc.title = payload.title || localDoc.title;
     localDoc.updatedAt = payload.updatedAt || localDoc.updatedAt;
     await db.put(localDoc);

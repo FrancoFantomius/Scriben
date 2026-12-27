@@ -6,12 +6,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "icons": "node scripts/download-m3-icons.js",
+    "build": "node scripts/download-m3-icons.js && vite build",
     "preview": "vite preview",
-    "deploy": "vite build"
+    "deploy": "node scripts/download-m3-icons.js && vite build"
   },
   "dependencies": {
-    "@filen/sdk": "^0.3.12"
+    "@filen/sdk": "^0.4.2",
+    "@fontsource/roboto": "^5.3.1",
+    "@francofantomius/material-components": "^1.4.1",
+    "lit": "^3.3.3",
+    "pouchdb": "^8.0.1",
+    "superdoc": "^2.43.1"
   },
   "devDependencies": {
     "vite": "^8.0.14",
