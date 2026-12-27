@@ -1,4 +1,5 @@
 import { EditorController } from './EditorController.js';
+import { initRibbon } from './ribbon/ui.js';
 import { loadEditorFonts } from './fonts.js';
 import { settings } from '../settings/settings.js';
 import { theme } from '../theme/theme.js';
@@ -39,18 +40,11 @@ export async function initEditorUI() {
   theme.apply();
   syncModeButtons();
 
-  $('theme-btn')?.addEventListener('click', () => theme.toggle());
-  $('undo-btn')?.addEventListener('click', () => controller.undo());
-  $('redo-btn')?.addEventListener('click', () => controller.redo());
+  // Cycles System -> Light -> Dark; theme.apply() syncs the button icon/label.
+  $('theme-btn')?.addEventListener('click', () => theme.cycle());
 
-  $('file-menu')?.addEventListener('select', (e) => {
-    switch (e.detail?.value) {
-      case 'open': $('file-input')?.click(); break;
-      case 'new': controller.newDocument(); break;
-      case 'save': controller.save(); break;
-      case 'download': controller.exportDocx(); break;
-    }
-  });
+  // File actions live in the ribbon's File panel (see ribbon/ui.js).
+  initRibbon(controller);
   $('file-input')?.addEventListener('change', (e) => {
     controller.openFile(e.target.files?.[0]);
     e.target.value = '';
@@ -59,6 +53,10 @@ export async function initEditorUI() {
   $('mode-set')?.addEventListener('change', (e) => {
     controller.setMode(e.detail?.value);
     syncModeButtons();
+  });
+  // Review-panel mode buttons use data-action; keep the header in sync.
+  document.querySelectorAll('.ribbon-panel [data-action^="mode-"]')?.forEach((el) => {
+    el.addEventListener('click', () => syncModeButtons());
   });
 
   $('doc-title')?.addEventListener('change', (e) => {

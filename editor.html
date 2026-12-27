@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#6750a4">
+  <meta name="theme-color" content="#42A5F5">
   <meta name="description" content="Scriben — a free and open source web-based document editor.">
   <title>Scriben</title>
   <link rel="manifest" href="./manifest.json">
@@ -21,29 +21,86 @@
 
       <md-text-field id="doc-title" variant="outlined" label="Title" value="Untitled document"></md-text-field>
 
-      <div class="undo-redo">
-        <md-icon-button id="undo-btn" icon="undo" aria-label="Undo"></md-icon-button>
-        <md-icon-button id="redo-btn" icon="redo" aria-label="Redo"></md-icon-button>
-      </div>
-
-      <md-menu id="file-menu" aria-label="File">
-        <md-button slot="trigger" variant="text" icon="folder_open">File</md-button>
-        <md-menu-item icon="folder_open" headline="Open" value="open"></md-menu-item>
-        <md-menu-item icon="note_add" headline="New" value="new"></md-menu-item>
-        <md-menu-item icon="save" headline="Save" value="save"></md-menu-item>
-        <md-menu-item icon="download" headline="Download" supporting-text=".docx" value="download"></md-menu-item>
-      </md-menu>
-
       <md-segmented-button-set id="mode-set" aria-label="Document mode">
         <md-segmented-button value="editing" icon="edit" label="Editing" selected no-checkmark aria-label="Editing"></md-segmented-button>
         <md-segmented-button value="suggesting" icon="comment" label="" no-checkmark aria-label="Suggesting"></md-segmented-button>
         <md-segmented-button value="viewing" icon="visibility" label="" no-checkmark aria-label="Viewing"></md-segmented-button>
       </md-segmented-button-set>
 
-      <md-icon-button id="theme-btn" icon="dark_mode" aria-label="Toggle theme"></md-icon-button>
+      <md-icon-button id="theme-btn" icon="devices" aria-label="Theme: System" title="Theme: System"></md-icon-button>
     </header>
 
-    <div id="toolbar" class="toolbar" role="toolbar" aria-label="Formatting toolbar"></div>
+    <div class="ribbon">
+      <md-button-group id="ribbon-tabs" aria-label="Ribbon tabs">
+        <md-button data-tab="file" variant="text" aria-pressed="false">File</md-button>
+        <md-button data-tab="home" variant="text" aria-pressed="true">Home</md-button>
+        <md-button data-tab="insert" variant="text" aria-pressed="false">Insert</md-button>
+        <md-button data-tab="layout" variant="text" aria-pressed="false">Layout</md-button>
+        <md-button data-tab="review" variant="text" aria-pressed="false">Review</md-button>
+        <md-button data-tab="view" variant="text" aria-pressed="false">View</md-button>
+        <md-button data-tab="help" variant="text" aria-pressed="false">Help</md-button>
+      </md-button-group>
+    </div>
+
+    <div class="ribbon-panel is-hidden" data-panel="file" role="toolbar" aria-label="File toolbar">
+      <md-button variant="outlined" icon="folder_open" data-action="open">Open</md-button>
+      <md-button variant="outlined" icon="note_add" data-action="new">New</md-button>
+      <md-button variant="outlined" icon="save" data-action="save">Save</md-button>
+      <md-button variant="outlined" icon="download" data-action="download">Download .docx</md-button>
+    </div>
+
+    <div class="ribbon-panel is-hidden" data-panel="insert" role="toolbar" aria-label="Insert toolbar">
+      <md-button variant="outlined" icon="grid_view" data-command="table">Table</md-button>
+      <md-button variant="outlined" icon="image" data-command="image">Image</md-button>
+      <md-button variant="outlined" icon="link" data-command="link">Link</md-button>
+      <md-button variant="outlined" icon="format_list_numbered" data-command="table-of-contents">Table of contents</md-button>
+      <md-button variant="outlined" icon="insert_page_break" data-command="page-number">Page number</md-button>
+      <md-button variant="outlined" icon="wallpaper" data-command="watermark">Watermark</md-button>
+    </div>
+
+    <div class="ribbon-panel is-hidden" data-panel="layout" role="toolbar" aria-label="Layout toolbar">
+      <md-button variant="outlined" icon="straighten" data-command="ruler">Ruler</md-button>
+      <md-button variant="outlined" icon="format_align_left" data-command="text-align">Align left</md-button>
+      <md-button variant="outlined" icon="format_align_center" data-command="text-align">Align center</md-button>
+      <md-button variant="outlined" icon="format_align_right" data-command="text-align">Align right</md-button>
+      <md-button variant="outlined" icon="format_align_justify" data-command="text-align">Justify</md-button>
+      <md-button variant="outlined" icon="insert_page_break" data-command="page-number">Page number</md-button>
+    </div>
+
+    <div class="ribbon-panel is-hidden" data-panel="review" role="toolbar" aria-label="Review toolbar">
+      <md-button variant="outlined" icon="check_circle" data-command="acceptAllChanges">Accept all changes</md-button>
+      <md-button variant="outlined" icon="close" data-command="rejectAllChanges">Reject all changes</md-button>
+      <md-button variant="outlined" icon="check" data-command="acceptChange">Accept selected change</md-button>
+      <md-button variant="outlined" icon="history" data-command="rejectChange">Reject selected change</md-button>
+      <md-divider vertical></md-divider>
+      <md-button variant="outlined" icon="edit" data-action="mode-editing">Editing</md-button>
+      <md-button variant="outlined" icon="comment" data-action="mode-suggesting">Suggesting</md-button>
+      <md-button variant="outlined" icon="visibility" data-action="mode-viewing">Viewing</md-button>
+    </div>
+
+    <div class="ribbon-panel is-hidden" data-panel="view" role="toolbar" aria-label="View toolbar">
+      <md-icon-button icon="zoom_out" data-action="zoom-out" aria-label="Zoom out"></md-icon-button>
+      <md-icon-button icon="zoom_in" data-action="zoom-in" aria-label="Zoom in"></md-icon-button>
+      <md-button variant="outlined" icon="fit_width" data-action="zoom-fit">Fit width</md-button>
+      <md-button variant="outlined" icon="straighten" data-command="ruler">Ruler</md-button>
+      <md-button variant="outlined" icon="text_snippet" data-command="formatting-marks">Formatting marks</md-button>
+      <md-button variant="outlined" icon="comment" data-command="comments-layout">Comments</md-button>
+      <md-button variant="outlined" icon="dark_mode" data-action="theme">Toggle theme</md-button>
+    </div>
+
+    <div class="ribbon-panel is-hidden" data-panel="help" role="toolbar" aria-label="Help toolbar">
+      <md-button variant="outlined" icon="help" href="./templates.html">Templates</md-button>
+      <md-button variant="outlined" icon="privacy_tip" href="./privacy.html">Privacy</md-button>
+      <md-button variant="outlined" icon="description" href="./terms.html">Terms</md-button>
+    </div>
+
+    <!-- Built-in SuperDoc toolbar: independent row under the ribbon panels,
+         not tied to the Home tab. Delete this whole row (plus ui.toolbar in
+         js/editor/EditorSettings.js) once the Home ribbon panel replaces it. -->
+    <div class="toolbar-row">
+      <div id="toolbar" class="toolbar" role="toolbar" aria-label="Formatting toolbar"></div>
+    </div>
+
     <div id="editor" class="editor"></div>
 
     <footer class="statusbar">

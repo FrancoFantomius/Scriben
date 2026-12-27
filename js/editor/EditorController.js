@@ -202,11 +202,12 @@ export class EditorController {
     return percent;
   }
 
-  undo() { this.#command('undo'); }
-  redo() { this.#command('redo'); }
-
-  #command(id) {
-    try { this.#superDoc?.ui?.commands?.execute?.(id); } catch { /* no editor yet */ }
+  /** Run a built-in toolbar/UI command (e.g. from the ribbon panels). */
+  command(id, payload) {
+    try {
+      this.#superDoc?.ui?.toolbar?.execute?.(id, payload)
+        ?? this.#superDoc?.ui?.commands?.execute?.(id, payload);
+    } catch { /* no editor yet */ }
   }
 
   destroy() { this.#superDoc?.destroy?.(); this.#superDoc = null; this.#ready = false; }

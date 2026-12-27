@@ -7,8 +7,8 @@ export const editorDefaults = {
       overflow: 'menu',
       responsiveTo: 'container',
       // Mode is controlled from the header segmented buttons instead;
-      // Undo/Redo live in the header next to File.
-      excludeItems: ['documentMode', 'undo', 'redo'],
+      // Undo/Redo are not exposed in the UI.
+      excludeItems: ['documentMode', 'undo', 'redo'], 
     },
     comments: true,
     contextMenu: true,

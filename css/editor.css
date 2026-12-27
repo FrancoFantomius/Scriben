@@ -3,14 +3,94 @@
 @import '@fontsource/roboto/700.css';
 @import 'superdoc/style.css';
 
-:root { color-scheme: light; }
-:root[data-theme='dark'] { color-scheme: dark; }
+/* Palette generated with the @francofantomius/material-components
+   palette generator (generateTheme) from the light-blue seed #42A5F5.
+   Light tokens are the :root defaults; dark tokens apply under
+   [data-theme='dark'] (set by js/theme/theme.js from System/Light/Dark). */
+:root {
+  color-scheme: light;
+  --md-sys-color-primary: #42A5F5;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #CFE8FC;
+  --md-sys-color-on-primary-container: #042C4E;
+  --md-sys-color-secondary: #506586;
+  --md-sys-color-on-secondary: #FFFFFF;
+  --md-sys-color-secondary-container: #E3E9F2;
+  --md-sys-color-on-secondary-container: #182539;
+  --md-sys-color-tertiary: #674096;
+  --md-sys-color-on-tertiary: #FFFFFF;
+  --md-sys-color-tertiary-container: #EAE0F5;
+  --md-sys-color-on-tertiary-container: #27123F;
+  --md-sys-color-error: #B3261E;
+  --md-sys-color-on-error: #FFFFFF;
+  --md-sys-color-error-container: #F9DEDC;
+  --md-sys-color-on-error-container: #410E0B;
+  --md-sys-color-background: #FCFCFD;
+  --md-sys-color-on-background: #1D1B20;
+  --md-sys-color-surface: #FCFCFD;
+  --md-sys-color-on-surface: #1D1B20;
+  --md-sys-color-surface-variant: #E8EBEE;
+  --md-sys-color-on-surface-variant: #49454F;
+  --md-sys-color-outline: #79747E;
+  --md-sys-color-outline-variant: #CAC4D0;
+  --md-sys-color-shadow: #000000;
+  --md-sys-color-scrim: rgba(0, 0, 0, 0.32);
+  --md-sys-color-inverse-surface: #313033;
+  --md-sys-color-inverse-on-surface: #F4EFF4;
+  --md-sys-color-inverse-primary: #9ED1FA;
+  --md-sys-color-surface-dim: #DDE1E3;
+  --md-sys-color-surface-bright: #FCFCFD;
+  --md-sys-color-surface-container-lowest: #FFFFFF;
+  --md-sys-color-surface-container-low: #F6F7F8;
+  --md-sys-color-surface-container: #F1F2F4;
+  --md-sys-color-surface-container-high: #E8EBED;
+  --md-sys-color-surface-container-highest: #E2E6E9;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --md-sys-color-primary: #9ED1FA;
+  --md-sys-color-on-primary: #053861;
+  --md-sys-color-primary-container: #08599B;
+  --md-sys-color-on-primary-container: #CFE8FC;
+  --md-sys-color-secondary: #AFBCCF;
+  --md-sys-color-on-secondary: #242F42;
+  --md-sys-color-secondary-container: #394C6A;
+  --md-sys-color-on-secondary-container: #E3E9F2;
+  --md-sys-color-tertiary: #CAB8E0;
+  --md-sys-color-on-tertiary: #311C4A;
+  --md-sys-color-tertiary-container: #4E2D76;
+  --md-sys-color-on-tertiary-container: #EAE0F5;
+  --md-sys-color-error: #F2B8B5;
+  --md-sys-color-on-error: #601410;
+  --md-sys-color-error-container: #8C1D18;
+  --md-sys-color-on-error-container: #F9DEDC;
+  --md-sys-color-background: #141218;
+  --md-sys-color-on-background: #E6E0E9;
+  --md-sys-color-surface: #141218;
+  --md-sys-color-on-surface: #E6E0E9;
+  --md-sys-color-surface-variant: #49454F;
+  --md-sys-color-on-surface-variant: #CAC4D0;
+  --md-sys-color-outline: #938F99;
+  --md-sys-color-outline-variant: #49454F;
+  --md-sys-color-shadow: #000000;
+  --md-sys-color-scrim: rgba(0, 0, 0, 0.32);
+  --md-sys-color-inverse-surface: #E6E0E9;
+  --md-sys-color-inverse-on-surface: #313033;
+  --md-sys-color-inverse-primary: #42A5F5;
+  --md-sys-color-surface-dim: #141218;
+  --md-sys-color-surface-bright: #3B383E;
+  --md-sys-color-surface-container-lowest: #0F0D13;
+  --md-sys-color-surface-container-low: #1D1B20;
+  --md-sys-color-surface-container: #211F26;
+  --md-sys-color-surface-container-high: #2B2930;
+  --md-sys-color-surface-container-highest: #36343B;
+}
 
 * { box-sizing: border-box; }
 body {
   margin: 0;
   font-family: Roboto, system-ui, sans-serif;
-  background: var(--md-sys-color-surface, #fef7ff);
+  background: var(--md-sys-color-surface, #FCFCFD);
   color: var(--md-sys-color-on-surface, #1d1b20);
 }
 
@@ -19,21 +99,18 @@ body {
 .app-header {
   display: grid; align-items: center;
   grid-template-columns: auto auto 1fr auto auto;
-  grid-template-rows: auto auto;
-  column-gap: 8px; row-gap: 8px;
+  column-gap: 8px;
   padding: 8px 12px;
-  border-bottom: 1px solid var(--md-sys-color-outline-variant, #cfc8d8);
-  background: var(--md-sys-color-surface-container, #f3edf7);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant, #CAC4D0);
+  background: var(--md-sys-color-surface-container, #F1F2F4);
 }
-.app-header .brand { grid-column: 1; grid-row: 1; }
-.app-header md-text-field { grid-column: 2; grid-row: 1; }
-.app-header .undo-redo { grid-column: 1; grid-row: 2; display: flex; align-items: center; gap: 8px; }
-.app-header #file-menu { grid-column: 2; grid-row: 2; }
-.app-header #theme-btn { grid-column: 4; grid-row: 1; }
-.app-header md-segmented-button-set { grid-column: 5; grid-row: 1; }
+.app-header .brand { grid-column: 1; }
+.app-header md-text-field { grid-column: 2; }
+.app-header md-segmented-button-set { grid-column: 4; }
+.app-header #theme-btn { grid-column: 5; }
 .brand {
   display: inline-flex; align-items: center; gap: 8px;
-  color: var(--md-sys-color-primary, #6750a4);
+  color: var(--md-sys-color-primary, #42A5F5);
   font-weight: 700; font-size: 18px; text-decoration: none;
 }
 .brand md-icon { --md-icon-size: 24px; }
@@ -41,16 +118,42 @@ body {
 .app-header md-segmented-button-set { flex-shrink: 0; }
 .app-header md-segmented-button:not([selected]) { padding-inline: 12px; }
 
+.ribbon {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px 0;
+  background: var(--md-sys-color-surface-container, #F1F2F4);
+}
+.ribbon md-button[data-selected] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.toolbar-row {
+  border-bottom: 1px solid var(--md-sys-color-outline-variant, #CAC4D0);
+  background: var(--md-sys-color-surface, #FCFCFD);
+}
 .toolbar {
   min-height: 40px; padding: 4px 12px; overflow-x: auto;
-  border-bottom: 1px solid var(--md-sys-color-outline-variant, #cfc8d8);
-  background: var(--md-sys-color-surface, #fef7ff);
+  background: var(--md-sys-color-surface, #FCFCFD);
 }
+.ribbon-panel {
+  /* Fixed height of two button rows (2 x 40px + 8px padding), independent
+     of the buttons inside: they keep their natural size and are centred
+     vertically, rather than stretching to fill the panel. */
+  display: flex; align-items: center; flex-wrap: nowrap; gap: 8px;
+  height: 96px; padding: 4px 12px; overflow-x: auto; overflow-y: hidden;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant, #CAC4D0);
+  /* Distinct from .ribbon (surface-container): one step higher in the
+     container scale, so the active panel reads as a separate surface. */
+  background: var(--md-sys-color-surface-container-high, #E8EBED);
+}
+.ribbon-panel > * { flex: 0 0 auto; height: auto; }
+.ribbon-panel md-divider { align-self: stretch; }
+.is-hidden { display: none !important; }
 .editor { flex: 1; overflow: auto; position: relative; }
 
 .statusbar {
   display: flex; gap: 16px; padding: 6px 12px; font-size: 13px;
-  border-top: 1px solid var(--md-sys-color-outline-variant, #cfc8d8);
-  background: var(--md-sys-color-surface-container-low, #f8f2fa);
+  border-top: 1px solid var(--md-sys-color-outline-variant, #CAC4D0);
+  background: var(--md-sys-color-surface-container-low, #F6F7F8);
 }
 .statusbar span { white-space: nowrap; }
